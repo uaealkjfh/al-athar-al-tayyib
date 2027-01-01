@@ -405,24 +405,46 @@
     }
 
     function buildReportHTML() {
-      const from = document.getElementById('repFrom').value;
-      const to = document.getElementById('repTo').value;
-      const rows = state.transactions.filter(t => t.date >= from && t.date <= to);
-      const { contrib, expense, balance } = getTotals();
-      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الأثر الطيب</title>
-      <style>body{font-family:Tajawal,Arial,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:right;font-size:13px}th{background:#0f4c3a;color:#fff}.kpi{display:flex;gap:12px;margin:16px 0}.box{flex:1;border:1px solid #ccc;padding:10px;border-radius:8px;text-align:center}</style></head>
-      <body><h2>تقرير جمعية الأثر الطيب</h2><p>الفترة من ${from} إلى ${to} | الآيبان: ${FIXED_IBAN}</p>
-      <div class="kpi"><div class="box"><strong>المساهمات</strong><div>${fmt(contrib)} د.إ</div></div><div class="box"><strong>المصروفات</strong><div>${fmt(expense)} د.إ</div></div><div class="box"><strong>الرصيد</strong><div>${fmt(balance)} د.إ</div></div></div>
-      <table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المبلغ (د.إ)</th></tr></thead>
-      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.desc)}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table></body></html>`;
+      const from = document.getElementById('repFrom').value, to = document.getElementById('repTo').value;
+      if (!from || !to || from > to) throw Error('يرجى تحديد فترة صحيحة.');
+      const rows = state.transactions.filter(t => t.date >= from && t.date <= to).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+      const total = type => rows.filter(t=>t.type===type).reduce((s,t)=>s+t.amount,0);
+      const contrib=total('contribution'), expense=total('expense');
+      const date=s=>s.split('-').reverse().join('/');
+      return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الأثر الطيب</title>
+      <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+      <style>
+      *{box-sizing:border-box}body{font-family:Tajawal,Arial,sans-serif;color:#254238;font-size:11px;line-height:1.6;margin:0;background:white}
+      main{max-width:190mm;margin:24px auto;padding:0 6mm}.brand{width:100%;border-bottom:2px solid #195a48;padding-bottom:15px;display:table}.brand>div{display:table-cell;vertical-align:middle}.identity{text-align:center}h1{font-size:32px;color:#195a48;margin:0;line-height:1.4}.motto{color:#a38438;font-size:12px}.meta{width:120px;text-align:left;color:#6d7d72;font-size:10px}.meta b{display:block;color:#195a48}.logo{width:64px}.logo svg{width:58px;height:58px}h2{text-align:center;font-size:22px;color:#195a48;margin:18px 0 3px}.period{text-align:center;margin:0 0 14px;font-size:12px}.strip{border-block:1px solid #c9d7cf;padding:7px 0;display:flex;justify-content:space-between;color:#6d7d72}h3{font-size:14px;color:#195a48;margin:16px 0 7px}.unit{display:inline-block;margin-right:12px;font-size:10px;font-weight:normal;color:#6d7d72}
+      .summary{width:100%;table-layout:fixed;border-collapse:collapse;border-top:2px solid #195a48}.summary td{border:1px solid #c9d7cf;text-align:center;padding:10px 4px}.summary span{display:block;color:#6d7d72}.summary strong{font-size:23px;display:block;color:#195a48}.num{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}.note{font-size:10px;color:#6d7d72;margin:5px 0 12px}.history{border:1px solid #d8c69f;border-right:3px solid #b18b35;padding:8px 10px;font-size:10px;color:#7a643c;margin:12px 0;break-inside:avoid}
+      .ledger{border-collapse:collapse;width:100%;table-layout:fixed}.ledger th{background:#f0f5f1;border:1px solid #9fbaac;color:#195a48;padding:7px 5px;font-size:11px}.ledger td{border:1px solid #c9d7cf;padding:8px 6px;vertical-align:middle;overflow-wrap:anywhere}.ledger .repeat th{border:0;border-bottom:2px solid #195a48;background:white;text-align:right;padding:12px 0 6px;font-size:12px}.repeat small{display:inline-block;margin-right:14px;color:#6d7d72;font-weight:normal}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.center{text-align:center}.amount{text-align:left;font-size:12px;font-weight:700;color:#195a48}.kind{color:#6d7d72;font-size:10px}.end{border-top:1px solid #195a48;margin-top:14px;padding:9px 0;font-size:10px;color:#6d7d72;break-inside:avoid}
+      @page{size:A4;margin:13mm 12mm 16mm;@bottom-center{content:"الأثر الطيب | سجل عائلي خاص | صفحة " counter(page) " من " counter(pages);font-family:Arial,sans-serif;font-size:9px;color:#6d7d72}}
+      @media print{main{margin:0;padding:0;max-width:none}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.brand,.summary,.strip{break-inside:avoid}.ledger td{padding:7px 6px}}
+      </style></head><body><main>
+      <header class="brand"><div class="logo"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="15" fill="#195a48"/><path d="M32 50V29M32 37C14 38 13 23 13 23c16-2 20 11 19 14ZM32 29c-1-14 13-17 20-17-1 13-10 19-20 17Z" stroke="#d6b75d" stroke-width="2.5" fill="#d6b75d"/></svg></div><div class="identity"><h1>الأثر الطيب</h1><div class="motto">خيرٌ يجمعنا، وأثر يبقى</div><strong>جمعية العائلة</strong></div><div class="meta">تاريخ إصدار التقرير<b>${new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Dubai'})}</b>سجل عائلي خاص</div></header>
+      <h2>تقرير المساهمات والمصروفات</h2><p class="period">الفترة من <bdi class="num">${date(from)}</bdi> إلى <bdi class="num">${date(to)}</bdi></p>
+      <div class="strip"><span>جميع العمليات ضمن الفترة المحددة</span><span>عدد العمليات: <b>${rows.length}</b></span></div>
+      <h3>الملخص المالي <span class="unit">بالدرهم الإماراتي</span></h3>
+      <table class="summary"><tr><td><span>إجمالي المساهمات</span><strong class="num">${fmt(contrib)}</strong></td><td><span>إجمالي المصروفات</span><strong class="num">${fmt(expense)}</strong></td><td><span>صافي حركة الفترة</span><strong class="num">${fmt(contrib-expense)}</strong></td></tr></table>
+      <p class="note">الملخص محسوب من عمليات الفترة المحددة فقط؛ صافي الحركة لا يمثل بالضرورة رصيد الحساب البنكي.</p>
+      ${rows.some(t=>t.desc.includes('*'))?'<div class="history"><strong>إيضاح السجلات التاريخية:</strong> العمليات المميزة بعلامة (*) مصروفات تاريخية مجمعة؛ تواريخها موزعة لأغراض التنظيم وليست بالضرورة تواريخ الدفع الأصلية.</div>':''}
+      <table class="ledger"><colgroup><col style="width:6%"><col style="width:16%"><col style="width:42%"><col style="width:14%"><col style="width:22%"></colgroup><thead><tr class="repeat"><th colspan="5">الأثر الطيب — تفاصيل العمليات <small>بالدرهم الإماراتي</small></th></tr><tr><th>م</th><th>التاريخ</th><th>البيان / وجه الخير</th><th>نوع العملية</th><th>المبلغ (درهم)</th></tr></thead><tbody>
+      ${rows.length?rows.map((r,i)=>`<tr><td class="center num">${i+1}</td><td class="center"><bdi class="num">${date(r.date)}</bdi></td><td>${escapeHTML(r.desc)}</td><td class="center kind">${r.type==='contribution'?'مساهمة':'صرف'}</td><td class="amount"><bdi class="num">${fmt(r.amount)}</bdi></td></tr>`).join(''):'<tr><td colspan="5" class="center">لا توجد عمليات ضمن الفترة المحددة.</td></tr>'}
+      </tbody></table><footer class="end"><strong>الأثر الطيب — خيرٌ يجمعنا، وأثر يبقى</strong><br>الآيبان: <bdi class="num">${FIXED_IBAN}</bdi><br>أُعد التقرير من سجلات الجمعية بتاريخ الإصدار الموضح أعلاه.</footer>
+      </main></body></html>`;
     }
 
-    function printReport() {
-      const w = window.open('', '_blank');
-      if (!w) return downloadReportHTML();
-      w.document.write(buildReportHTML());
-      w.document.close();
-      setTimeout(() => { w.print(); }, 400);
+    async function printReport() {
+      let html;
+      try { html=buildReportHTML(); } catch(error) {return alert(error.message);}
+      const w=window.open('','_blank');
+      if(!w)return downloadReportHTML();
+      w.document.write(html);w.document.close();
+      try {
+        await Promise.race([w.document.fonts.ready,new Promise(resolve=>setTimeout(resolve,3500))]);
+        await new Promise(resolve=>setTimeout(resolve,150));
+        if(!w.closed){w.focus();w.print();}
+      }catch(error){if(!w.closed)w.print();}
     }
 
     function downloadReportHTML() {
