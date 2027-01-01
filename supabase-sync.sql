@@ -114,11 +114,11 @@ grant execute on function public.athar_revoke_access(uuid,text) to authenticated
 
 insert into public.athar_state(group_id) values ('6b1d8fc2-c631-4d28-b583-a0ec78d45348');
 do $$ begin
-  if 'OWNER_EMAIL' = 'OWNER_' || 'EMAIL' then
+  if 'uaealk523@gmail.com' = 'OWNER_' || 'EMAIL' then
     raise exception 'Replace OWNER_EMAIL with the owner email before running this script';
   end if;
 end $$;
 insert into public.athar_access values
- ('6b1d8fc2-c631-4d28-b583-a0ec78d45348',lower('OWNER_EMAIL'),'owner');
+ ('6b1d8fc2-c631-4d28-b583-a0ec78d45348',lower('uaealk523@gmail.com'),'owner');
 alter publication supabase_realtime add table public.athar_state;
 commit;
