@@ -833,8 +833,7 @@
       <body><h2>تقرير جمعية الأثر الطيب</h2><p>الفترة من ${from} إلى ${to} | الآيبان: ${FIXED_IBAN}</p>
       <div class="kpi"><div class="box"><strong>المساهمات</strong><div>${fmt(contrib)} د.إ</div></div><div class="box"><strong>المصروفات</strong><div>${fmt(expense)} د.إ</div></div><div class="box"><strong>الرصيد</strong><div>${fmt(balance)} د.إ</div></div></div>
       <table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المبلغ (د.إ)</th></tr></thead>
-      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.desc)}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table><script src="./install.js"></script>
-</body></html>`;
+      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.desc)}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table></body></html>`;
     }
 
     function printReport() {
@@ -915,5 +914,6 @@
     if (!window.ATHAR_CLOUD?.url) renderAll();
   </script>
   <script src="cloud-sync.js"></script>
+<script src="./install.js"></script>
 </body>
 </html>
