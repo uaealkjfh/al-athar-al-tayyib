@@ -95,6 +95,7 @@
         report(role === 'owner' ? 'اتصال ناجح. انقل بيانات البداية مرة واحدة.' : 'بانتظار نقل بيانات الجمعية بواسطة المدير.');
       }
       document.getElementById('syncManageAccess').hidden = role !== 'owner' || !initialized;
+      if (role === 'owner' && initialized) await renderAccessList();
     } catch (error) {
       report('تعذر تحديث البيانات. تحقق من الاتصال وإعداد قاعدة البيانات ثم أعد الاتصال.');
     } finally {
@@ -172,8 +173,79 @@
     '<select id="accessRole" class="border rounded-xl p-2 w-full"><option value="viewer">عرض فقط</option><option value="editor">إضافة وتعديل السجل</option></select>' +
     '<button id="accessSave" class="border rounded-xl p-2">حفظ صلاحية الدخول</button>' +
     '<button id="accessRemove" class="border rounded-xl p-2">إلغاء صلاحية الدخول</button>' +
-    '<p id="accessStatus" role="status"></p>';
+    '<p id="accessStatus" role="status"></p>' +
+    '<h4 class="font-bold mt-3">الأعضاء المضافون وصلاحياتهم</h4><div id="accessList" class="space-y-2"></div>';
   document.getElementById('tab-members').prepend(management);
+
+  let accessFingerprint = '';
+  let accessListBusy = false;
+  async function renderAccessList(force = false) {
+    if (role !== 'owner' || accessListBusy) return;
+    const target = document.getElementById('accessList');
+    try {
+      const { data, error } = await client.from('athar_access')
+        .select('email,role').eq('group_id', config.groupId).order('email');
+      if (error) throw error;
+      if (role !== 'owner') { target.textContent = ''; return; }
+      const fingerprint = JSON.stringify(data);
+      if (!force && accessFingerprint === fingerprint) return;
+      accessFingerprint = fingerprint;
+      target.textContent = '';
+      for (const member of data || []) {
+        const row = document.createElement('div');
+        row.className = 'border rounded-xl p-3 space-y-2';
+        const email = document.createElement('div');
+        email.textContent = member.email;
+        email.dir = 'ltr';
+        email.className = 'text-sm break-all';
+        row.appendChild(email);
+        if (member.role === 'owner') {
+          const label = document.createElement('p');
+          label.textContent = 'مدير الجمعية — صلاحية محمية';
+          row.appendChild(label);
+        } else {
+          const select = document.createElement('select');
+          select.className = 'border rounded-xl p-2 w-full';
+          select.setAttribute('aria-label', 'صلاحية ' + member.email);
+          for (const [value, label] of [['viewer','عرض فقط'],['editor','إضافة وتعديل السجل']]) {
+            const option = document.createElement('option');
+            option.value = value; option.textContent = label; select.appendChild(option);
+          }
+          select.value = member.role;
+          const save = document.createElement('button');
+          save.textContent = 'حفظ التعديل';
+          save.className = 'bg-emerald-800 text-white rounded-xl px-3 py-2';
+          const feedback = document.createElement('p');
+          feedback.setAttribute('role','status');
+          save.onclick = async () => {
+            if (role !== 'owner' || accessListBusy) return;
+            if (select.value === member.role) { feedback.textContent = 'الصلاحية لم تتغير.'; return; }
+            if (!confirm('تغيير صلاحية ' + member.email + ' إلى ' +
+                (select.value === 'viewer' ? 'عرض فقط' : 'إضافة وتعديل السجل') + '؟')) return;
+            accessListBusy = true; save.disabled = true; select.disabled = true;
+            try {
+              const { error } = await client.rpc('athar_grant_access', {
+                gid: config.groupId, member_email: member.email, member_role: select.value
+              });
+              if (error) throw error;
+              member.role = select.value;
+              accessFingerprint = '';
+              feedback.textContent = 'تم حفظ الصلاحية. تظهر لدى العضو عند التحديث التالي.';
+            } catch (error) {
+              feedback.textContent = 'تعذر حفظ الصلاحية. حاول مرة أخرى.';
+            } finally {
+              accessListBusy = false; save.disabled = false; select.disabled = false;
+            }
+          };
+          row.appendChild(select); row.appendChild(save); row.appendChild(feedback);
+        }
+        target.appendChild(row);
+      }
+    } catch (error) {
+      if (!target.childNodes.length) target.textContent = 'تعذر تحميل الصلاحيات. اضغط إعادة الاتصال.';
+    }
+  }
+
   async function manageAccess(remove) {
     if (role !== 'owner') return;
     const email = document.getElementById('accessEmail').value.trim().toLowerCase();
@@ -182,6 +254,7 @@
     const params = { gid: config.groupId, member_email: email };
     if (!remove) params.member_role = document.getElementById('accessRole').value;
     const { error } = await client.rpc(remove ? 'athar_revoke_access' : 'athar_grant_access', params);
+    if (!error) { accessFingerprint = ''; await renderAccessList(true); }
     document.getElementById('accessStatus').textContent = error
       ? 'تعذر تغيير الصلاحية. تحقق من اتصالك وصلاحية المدير.'
       : remove ? 'أُلغيت صلاحية الدخول.' : 'حُفظت الصلاحية. أرسل رابط التطبيق للعضو ليسجل الدخول ببريده.';
