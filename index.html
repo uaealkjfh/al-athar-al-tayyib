@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>الأثر الطيب - جمعية عائلية خيرية</title>
+  <meta name="theme-color" content="#0f4c3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="الأثر الطيب" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%20%D8%A7%D9%84%D8%B7%D9%8A%D8%A8%22%2C%22short_name%22%3A%22%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%20%D8%A7%D9%84%D8%B7%D9%8A%D8%A8%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8f6f1%22%2C%22theme_color%22%3A%22%230f4c3a%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%7D" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overscroll-behavior: none; }
+    body { background-color: #f8f6f1; color: #1f2937; padding-bottom: env(safe-area-inset-bottom); }
+    .emerald-grad { background: linear-gradient(135deg, #0f4c3a 0%, #16654e 100%); }
+    .gold-text { color: #c59b27; }
+    .gold-bg { background-color: #c59b27; }
+    .card { background: #ffffff; border-radius: 18px; box-shadow: 0 4px 18px rgba(15, 76, 58, 0.06); border: 1px solid #ece7db; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; right: 0; left: 0; z-index: 50;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #e5e0d3;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -4px 20px rgba(15,76,58,0.08);
+    }
+    .bn-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; padding: 8px 2px 6px; color: #6b7280; font-size: 10px; font-weight: 700;
+      cursor: pointer; transition: color 0.2s; position: relative; min-width: 0;
+    }
+    .bn-item .bn-icon { font-size: 20px; line-height: 1; }
+    .bn-item.active { color: #0f4c3a; }
+    .bn-item.active::before {
+      content: ''; position: absolute; top: 0; right: 50%; transform: translateX(50%);
+      width: 26px; height: 3px; border-radius: 0 0 4px 4px; background: #c59b27;
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 0; backdrop-filter: blur(2px);
+    }
+    .sheet-bg.open { display: flex; }
+    .sheet-panel {
+      background: #fff; width: 100%; max-width: 520px;
+      border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+      max-height: 92vh; overflow-y: auto; animation: sheetUp 0.28s cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: #d1d5db; margin: 0 auto 14px; }
+
+    /* Horizontal scroll chips */
+    .chip-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: #fff; border: 1px solid #e5e0d3; color: #0f4c3a; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: #0f4c3a; color: #fff; border-color: #0f4c3a; }
+
+    /* KPI compact */
+    .kpi-card { border-radius: 16px; padding: 14px; border: 1px solid #ece7db; background: #fff; box-shadow: 0 3px 12px rgba(15,76,58,0.05); }
+
+    /* Table -> card list on mobile */
+    .tx-row { padding: 12px 14px; border-bottom: 1px solid #f0ede4; }
+    .tx-row:last-child { border-bottom: none; }
+
+    input, select, textarea, button { font-family: 'Tajawal', sans-serif; }
+    input, select, textarea { font-size: 16px !important; } /* prevent iOS zoom */
+
+    .safe-top { padding-top: env(safe-area-inset-top); }
+  </style>
+</head>
+<body>
+
+  <!-- ===== APP HEADER ===== -->
+  <header class="emerald-grad text-white sticky top-0 z-40 safe-top">
+    <div class="px-4 pt-3 pb-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-[#c59b27] flex items-center justify-center text-xl shadow-lg">🌱</div>
+        <div>
+          <h1 class="text-lg font-extrabold leading-tight">الأثر الطيب</h1>
+          <p class="text-[10px] text-emerald-100/80">خيرٌ يجمعنا، وأثر يبقى</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('installModal')" class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-lg" title="تنصيب">📱</button>
+        <button onclick="copyIban()" class="px-3 py-1.5 rounded-xl bg-white/15 text-[11px] font-bold">نسخ الآيبان</button>
+      </div>
+    </div>
+    <!-- IBAN strip -->
+    <div class="px-4 pb-2">
+      <div class="flex items-center gap-2 bg-black/20 rounded-xl px-3 py-2">
+        <span class="text-[10px] text-amber-300 font-bold whitespace-nowrap">🏦 الآيبان</span>
+        <span class="font-mono text-[10px] tracking-wide truncate flex-1" dir="ltr">AE560500000000029034364</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="px-4 pt-4 pb-28 max-w-3xl mx-auto">
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-section active space-y-4">
+      <!-- KPI 2x2 grid -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="kpi-card border-r-4 border-r-emerald-700">
+          <div class="text-[11px] text-gray-500 font-medium mb-1">إجمالي المساهمات</div>
+          <div id="kpiContrib" class="text-lg font-extrabold text-emerald-800">483,844.30 <span class="text-[10px] font-normal">د.إ</span></div>
+        </div>
+        <div class="kpi-card border-r-4 border-r-amber-600">
+          <div class="text-[11px] text-gray-500 font-medium mb-1">إجمالي المصروفات</div>
+          <div id="kpiExpense" class="text-lg font-extrabold text-amber-700">478,431.37 <span class="text-[10px] font-normal">د.إ</span></div>
+        </div>
+        <div class="kpi-card border-r-4 border-r-blue-700">
+          <div class="text-[11px] text-gray-500 font-medium mb-1">الرصيد</div>
+          <div id="kpiBalance" class="text-lg font-extrabold text-blue-800">5,412.93 <span class="text-[10px] font-normal">د.إ</span></div>
+        </div>
+        <div class="kpi-card border-r-4 border-r-purple-700">
+          <div class="text-[11px] text-gray-500 font-medium mb-1">عدد العمليات</div>
+          <div id="kpiCount" class="text-lg font-extrabold text-purple-800">55</div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="openTxModal('contribution')" class="py-3.5 rounded-2xl bg-[#0f4c3a] text-white text-sm font-bold shadow-md active:scale-95 transition">+ تسجيل مساهمة</button>
+        <button onclick="openTxModal('expense')" class="py-3.5 rounded-2xl bg-[#c59b27] text-white text-sm font-bold shadow-md active:scale-95 transition">− تسجيل صرف</button>
+      </div>
+
+      <!-- Seasons card -->
+      <div class="card p-4 bg-gradient-to-l from-emerald-50 to-white">
+        <div class="flex items-center gap-2 text-emerald-800 font-bold mb-2 text-sm">🌙 مواسم الطاعات والاقتراحات الذكية</div>
+        <p class="text-[13px] text-gray-700 leading-relaxed mb-3">
+          <strong>موسم رجب وشعبان (تمهيد لرمضان):</strong> يُقترح التركيز على <em>إطعام المساكين، المير الرمضاني، سقيا الماء، وكفالة الأيتام</em>.
+        </p>
+        <div class="flex flex-wrap gap-2 text-[11px]">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">رمضان المبارك</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">العشر من ذي الحجة</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-bold">الأشهر الحرم</span>
+        </div>
+      </div>
+
+      <!-- Reminders card -->
+      <div class="card p-4 bg-gradient-to-l from-amber-50 to-white">
+        <div class="flex items-center gap-2 text-amber-800 font-bold mb-2 text-sm">🔔 تنبيهات المشاركة الدورية</div>
+        <p class="text-[13px] text-gray-700 mb-3">تذكير للأعضاء في نهاية كل شهر ونهاية كل سنة للمشاركة بما تجود به أنفسهم في حساب الجمعية.</p>
+        <div class="flex gap-2">
+          <button onclick="sendReminder('monthly')" class="flex-1 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold active:scale-95 transition">تذكير نهاية الشهر</button>
+          <button onclick="sendReminder('yearly')" class="flex-1 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold active:scale-95 transition">تذكير نهاية السنة</button>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="card p-4">
+        <h3 class="font-bold text-[#0f4c3a] mb-3 text-sm">توزيع أوجه الخير (أعلى 8 فئات)</h3>
+        <div class="h-64 relative"><canvas id="catPieChart"></canvas></div>
+      </div>
+      <div class="card p-4">
+        <h3 class="font-bold text-[#0f4c3a] mb-3 text-sm">المساهمات مقابل المصروفات</h3>
+        <div class="h-56 relative"><canvas id="summaryBarChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TRANSACTIONS -->
+    <section id="tab-transactions" class="tab-section space-y-3">
+      <div class="card p-3 space-y-2">
+        <input id="txSearch" type="text" oninput="renderTransactions()" placeholder="بحث في البيان أو وجه الخير..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-emerald-600" />
+        <div class="chip-scroll">
+          <button class="chip active" data-filter="all" onclick="setTxFilter('all', this)">الكل</button>
+          <button class="chip" data-filter="contribution" onclick="setTxFilter('contribution', this)">المساهمات</button>
+          <button class="chip" data-filter="expense" onclick="setTxFilter('expense', this)">المصروفات</button>
+        </div>
+      </div>
+      <div class="card overflow-hidden">
+        <div id="txList"></div>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section id="tab-categories" class="tab-section space-y-3">
+      <div class="card p-4">
+        <h3 class="font-bold text-[#0f4c3a] text-sm">أوجه الخير المعتمدة</h3>
+        <p class="text-[11px] text-gray-500 mb-3">يمكنك إضافة أو حذف أوجه الخير حسب الحاجة</p>
+        <div class="flex gap-2">
+          <input id="newCatInput" type="text" placeholder="اسم وجه خير جديد..." class="flex-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+          <button onclick="addCategory()" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-sm font-bold active:scale-95 transition">إضافة</button>
+        </div>
+      </div>
+      <div id="catGrid" class="grid grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section id="tab-members" class="tab-section space-y-3">
+      <div class="card p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-[#0f4c3a] text-sm">الأعضاء والصلاحيات</h3>
+            <p class="text-[11px] text-gray-500">إضافة مباشرة بالاسم ورقم الهاتف</p>
+          </div>
+          <button onclick="openModal('memberModal')" class="px-3 py-2 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold whitespace-nowrap active:scale-95 transition">+ عضو جديد</button>
+        </div>
+      </div>
+      <div id="membersList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- CHARITIES -->
+    <section id="tab-charities" class="tab-section space-y-3">
+      <div class="card p-4">
+        <h3 class="font-bold text-[#0f4c3a] text-sm">الهيئات الخيرية الرسمية في الإمارات</h3>
+        <p class="text-[11px] text-gray-500 mb-3">مع إمكانية الإضافة</p>
+        <div class="flex gap-2">
+          <input id="newCharityInput" type="text" placeholder="اسم هيئة خيرية..." class="flex-1 px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+          <button onclick="addCharity()" class="px-4 py-2.5 rounded-xl bg-[#0f4c3a] text-white text-sm font-bold active:scale-95 transition">إضافة</button>
+        </div>
+      </div>
+      <div id="charitiesGrid" class="space-y-2.5"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="tab-reports" class="tab-section space-y-3">
+      <div class="card p-4 space-y-3">
+        <h3 class="font-bold text-[#0f4c3a] text-sm">إصدار وتصدير التقارير</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-500 block mb-1">من تاريخ</label>
+            <input id="repFrom" type="date" value="2019-01-01" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-500 block mb-1">إلى تاريخ</label>
+            <input id="repTo" type="date" value="2027-01-01" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="printReport()" class="py-2.5 rounded-xl bg-[#0f4c3a] text-white text-sm font-bold active:scale-95 transition">🖨️ طباعة / PDF</button>
+          <button onclick="downloadReportHTML()" class="py-2.5 rounded-xl bg-[#c59b27] text-white text-sm font-bold active:scale-95 transition">⬇️ تحميل التقرير</button>
+        </div>
+        <button onclick="shareReportWhatsApp()" class="w-full py-2.5 rounded-xl bg-green-600 text-white text-sm font-bold active:scale-95 transition">مشاركة الملخص عبر واتساب</button>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section id="tab-messages" class="tab-section space-y-3">
+      <div class="card p-4 space-y-2.5">
+        <h3 class="font-bold text-[#0f4c3a] text-sm">إرسال رسالة أو مشروع مقترح</h3>
+        <input id="msgTitle" type="text" placeholder="عنوان المشروع المقترح..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        <textarea id="msgBody" rows="3" placeholder="تفاصيل المشروع أو الرسالة..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm"></textarea>
+        <button onclick="addMessage()" class="w-full py-2.5 rounded-xl bg-[#0f4c3a] text-white text-sm font-bold active:scale-95 transition">نشر المقترح للتصويت</button>
+      </div>
+      <div id="messagesList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section id="tab-backup" class="tab-section space-y-3">
+      <div class="card p-4 space-y-3">
+        <h3 class="font-bold text-[#0f4c3a] text-sm">النسخ الاحتياطي والمزامنة السحابية</h3>
+        <p class="text-[13px] text-gray-600">يتم حفظ نسخة احتياطية تلقائية في ذاكرة الجهاز بعد كل عملية. يمكنك أيضاً تصدير أو استيراد ملف JSON.</p>
+        <div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold" id="lastBackupInfo">آخر نسخة احتياطية: اليوم</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackupJSON()" class="py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold active:scale-95 transition">⬇️ تصدير JSON</button>
+          <label class="py-2.5 rounded-xl bg-[#c59b27] text-white text-xs font-bold text-center cursor-pointer active:scale-95 transition">
+            ⬆️ استيراد JSON
+            <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+        <div class="space-y-2.5 pt-2">
+          <div class="p-3 rounded-xl border border-gray-200">
+            <div class="font-bold text-xs mb-1">Google Drive</div>
+            <input id="gdriveLink" type="text" placeholder="رابط مجلد Google Drive..." class="w-full px-3 py-2 rounded-lg border text-xs mb-2" />
+            <button onclick="saveCloudLinks()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">حفظ الرابط</button>
+          </div>
+          <div class="p-3 rounded-xl border border-gray-200">
+            <div class="font-bold text-xs mb-1">Dropbox</div>
+            <input id="dropboxLink" type="text" placeholder="رابط مجلد Dropbox..." class="w-full px-3 py-2 rounded-lg border text-xs mb-2" />
+            <button onclick="saveCloudLinks()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">حفظ الرابط</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <div class="flex items-stretch max-w-3xl mx-auto">
+      <div class="bn-item active" data-tab="dashboard" onclick="showTab('dashboard', this)">
+        <span class="bn-icon">📊</span><span>الرئيسية</span>
+      </div>
+      <div class="bn-item" data-tab="transactions" onclick="showTab('transactions', this)">
+        <span class="bn-icon">💰</span><span>السجل</span>
+      </div>
+      <div class="bn-item" data-tab="categories" onclick="showTab('categories', this)">
+        <span class="bn-icon">🌿</span><span>أوجه الخير</span>
+      </div>
+      <div class="bn-item" data-tab="members" onclick="showTab('members', this)">
+        <span class="bn-icon">👥</span><span>الأعضاء</span>
+      </div>
+      <div class="bn-item" data-tab="more" onclick="openMoreSheet()">
+        <span class="bn-icon">⋯</span><span>المزيد</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== MORE SHEET ===== -->
+  <div id="moreSheet" class="sheet-bg" onclick="if(event.target===this)closeModal('moreSheet')">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <h3 class="font-extrabold text-[#0f4c3a] mb-3 text-center">المزيد</h3>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="showTab('charities');closeModal('moreSheet')" class="p-4 rounded-2xl bg-emerald-50 text-emerald-800 font-bold text-sm flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <span class="text-2xl">🏛️</span> الهيئات الخيرية
+        </button>
+        <button onclick="showTab('reports');closeModal('moreSheet')" class="p-4 rounded-2xl bg-amber-50 text-amber-800 font-bold text-sm flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <span class="text-2xl">📄</span> التقارير
+        </button>
+        <button onclick="showTab('messages');closeModal('moreSheet')" class="p-4 rounded-2xl bg-blue-50 text-blue-800 font-bold text-sm flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <span class="text-2xl">📣</span> الرسائل والمقترحات
+        </button>
+        <button onclick="showTab('backup');closeModal('moreSheet')" class="p-4 rounded-2xl bg-purple-50 text-purple-800 font-bold text-sm flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <span class="text-2xl">☁️</span> النسخ الاحتياطي
+        </button>
+        <button onclick="openModal('installModal');closeModal('moreSheet')" class="p-4 rounded-2xl bg-gray-50 text-gray-800 font-bold text-sm flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <span class="text-2xl">📱</span> تنصيب التطبيق
+        </button>
+        <button onclick="copyIban();closeModal('moreSheet')" class="p-4 rounded-2xl bg-gray-50 text-gray-800 font-bold text-sm flex flex-col items-center gap-1.5 active:scale-95 transition">
+          <span class="text-2xl">🏦</span> نسخ الآيبان
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TRANSACTION SHEET ===== -->
+  <div id="txModal" class="sheet-bg" onclick="if(event.target===this)closeModal('txModal')">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="flex justify-between items-center mb-3">
+        <h3 id="txModalTitle" class="font-extrabold text-lg text-[#0f4c3a]">تسجيل عملية</h3>
+        <button onclick="closeModal('txModal')" class="text-2xl text-gray-400 w-8 h-8 flex items-center justify-center">×</button>
+      </div>
+      <input type="hidden" id="txType" value="contribution" />
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-gray-500 block mb-1">وجه الخير / البيان</label>
+          <select id="txCat" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 block mb-1">المبلغ (درهم إماراتي)</label>
+          <input id="txAmount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 block mb-1">التاريخ</label>
+          <input id="txDate" type="date" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-gray-500 block mb-1">ملاحظة / اسم المساهم أو الجهة</label>
+          <input id="txNote" type="text" placeholder="اختياري..." class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <button onclick="saveTransaction()" class="w-full py-3 rounded-xl bg-[#0f4c3a] text-white font-bold active:scale-95 transition">حفظ العملية</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MEMBER SHEET ===== -->
+  <div id="memberModal" class="sheet-bg" onclick="if(event.target===this)closeModal('memberModal')">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-extrabold text-lg text-[#0f4c3a]">إضافة عضو جديد</h3>
+        <button onclick="closeModal('memberModal')" class="text-2xl text-gray-400 w-8 h-8 flex items-center justify-center">×</button>
+      </div>
+      <div class="space-y-3">
+        <input id="memName" type="text" placeholder="الاسم الكامل" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        <input id="memPhone" type="tel" inputmode="tel" placeholder="رقم الهاتف (مثال: 0501234567)" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm" />
+        <select id="memRole" class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm">
+          <option value="عضو مساهم">عضو مساهم</option>
+          <option value="أمين صندوق / مراجع">أمين صندوق / مراجع</option>
+          <option value="مدير الجمعية">مدير الجمعية</option>
+        </select>
+        <button onclick="addMember()" class="w-full py-3 rounded-xl bg-[#0f4c3a] text-white font-bold active:scale-95 transition">إضافة العضو</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INSTALL SHEET ===== -->
+  <div id="installModal" class="sheet-bg" onclick="if(event.target===this)closeModal('installModal')">
+    <div class="sheet-panel text-sm">
+      <div class="sheet-handle"></div>
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-extrabold text-lg text-[#0f4c3a]">📱 تنصيب التطبيق على الهاتف</h3>
+        <button onclick="closeModal('installModal')" class="text-2xl text-gray-400 w-8 h-8 flex items-center justify-center">×</button>
+      </div>
+      <p class="text-gray-600 leading-relaxed mb-3">لإضافة أيقونة <strong>«الأثر الطيب»</strong> على شاشة هاتفك:</p>
+      <ul class="list-disc pr-5 space-y-1.5 text-gray-700 mb-3 text-[13px]">
+        <li><strong>أندرويد (Chrome):</strong> اضغط على القائمة (⋮) ← <em>إضافة إلى الشاشة الرئيسية</em>.</li>
+        <li><strong>آيفون (Safari):</strong> اضغط على زر المشاركة ← <em>إضافة إلى الصفحة الرئيسية</em>.</li>
+      </ul>
+      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 mb-3">
+        للحصول على تثبيت كامل كتطبيق مستقل (PWA)، يمكنك رفع هذا الملف على استضافة مجانية مثل <strong>Netlify Drop</strong> أو <strong>GitHub Pages</strong>.
+      </div>
+      <button onclick="downloadStandaloneApp()" class="w-full py-3 rounded-xl bg-[#0f4c3a] text-white font-bold active:scale-95 transition">⬇️ تحميل نسخة مستقلة (HTML)</button>
+    </div>
+  </div>
+
+  <script>
+    const FIXED_IBAN = 'AE560500000000029034364';
+    const STORAGE_KEY = 'al_athar_al_tayyib_v5';
+
+    const HISTORICAL_EXPENSES = [
+      { id: 1, date: '2021-02-09', desc: 'زكاة المال *', amount: 1515.00, type: 'expense' },
+      { id: 2, date: '2024-08-04', desc: 'صيانة المساجد *', amount: 12949.13, type: 'expense' },
+      { id: 3, date: '2024-12-07', desc: 'حفر الآبار *', amount: 11000.00, type: 'expense' },
+      { id: 4, date: '2019-04-22', desc: 'بناء مساجد *', amount: 143616.96, type: 'expense' },
+      { id: 5, date: '2025-10-09', desc: 'دعم الأسر المتعففة *', amount: 41126.25, type: 'expense' },
+      { id: 6, date: '2021-08-23', desc: 'مباني رعاية الأيتام *', amount: 4700.00, type: 'expense' },
+      { id: 7, date: '2020-12-04', desc: 'كفالة أيتام *', amount: 20484.00, type: 'expense' },
+      { id: 8, date: '2020-09-03', desc: 'تفريج كربة *', amount: 28431.00, type: 'expense' },
+      { id: 9, date: '2022-08-08', desc: 'وقف خيري *', amount: 26344.99, type: 'expense' },
+      { id: 10, date: '2022-01-19', desc: 'بر الوالدين *', amount: 7800.00, type: 'expense' },
+      { id: 11, date: '2025-04-27', desc: 'الصدقات الجارية *', amount: 26242.00, type: 'expense' },
+      { id: 12, date: '2023-07-20', desc: 'دعم ذوي الاحتياجات الخاصة *', amount: 1600.00, type: 'expense' },
+      { id: 13, date: '2021-08-30', desc: 'الصدقات العامة *', amount: 24194.79, type: 'expense' },
+      { id: 14, date: '2019-04-01', desc: 'علاج المرضى *', amount: 27950.00, type: 'expense' },
+      { id: 15, date: '2022-05-16', desc: 'تسهيل الحج والعمرة *', amount: 2900.00, type: 'expense' },
+      { id: 16, date: '2024-11-21', desc: 'إفطار صائم *', amount: 29561.00, type: 'expense' },
+      { id: 17, date: '2026-12-18', desc: 'السلة الغذائية *', amount: 2500.00, type: 'expense' },
+      { id: 18, date: '2026-08-10', desc: 'مشروع الخير *', amount: 7500.00, type: 'expense' },
+      { id: 19, date: '2022-05-24', desc: 'حملة برداً وسلاماً *', amount: 700.00, type: 'expense' },
+      { id: 20, date: '2020-02-03', desc: 'درهم الحمد لشهر رمضان *', amount: 600.00, type: 'expense' },
+      { id: 21, date: '2022-01-15', desc: 'دعم الأيتام والأرامل والفقراء *', amount: 600.00, type: 'expense' },
+      { id: 22, date: '2025-10-07', desc: 'سقيا الماء *', amount: 13224.55, type: 'expense' },
+      { id: 23, date: '2019-05-02', desc: 'بيوت ومساكن *', amount: 200.00, type: 'expense' },
+      { id: 24, date: '2019-01-01', desc: 'حملة شتاء دافئ *', amount: 300.00, type: 'expense' },
+      { id: 25, date: '2020-11-09', desc: 'كسوة العيد *', amount: 1900.00, type: 'expense' },
+      { id: 26, date: '2026-10-31', desc: 'مشروع الصدقة اليومية *', amount: 3901.70, type: 'expense' },
+      { id: 27, date: '2022-09-09', desc: 'مشروع لنكفيهم *', amount: 500.00, type: 'expense' },
+      { id: 28, date: '2026-02-15', desc: 'حملة المليار وجبة *', amount: 3000.00, type: 'expense' },
+      { id: 29, date: '2021-03-16', desc: 'دفع البلاء *', amount: 5700.00, type: 'expense' },
+      { id: 30, date: '2019-02-27', desc: 'تحجيج الفقراء *', amount: 2100.00, type: 'expense' },
+      { id: 31, date: '2025-12-19', desc: 'عقائق ونذور *', amount: 2000.00, type: 'expense' },
+      { id: 32, date: '2019-01-22', desc: 'بناء منازل وقرى للفقراء *', amount: 300.00, type: 'expense' },
+      { id: 33, date: '2019-08-12', desc: 'الكفارات *', amount: 500.00, type: 'expense' },
+      { id: 34, date: '2022-07-06', desc: 'منكوبي الكوارث *', amount: 1000.00, type: 'expense' },
+      { id: 35, date: '2025-04-24', desc: 'سلة العطاء *', amount: 500.00, type: 'expense' },
+      { id: 36, date: '2026-08-14', desc: 'المير الرمضاني *', amount: 500.00, type: 'expense' },
+      { id: 37, date: '2020-06-05', desc: 'كل يوم صدقة *', amount: 900.00, type: 'expense' },
+      { id: 38, date: '2025-03-16', desc: 'غنائم العشر الأواخر من رمضان *', amount: 300.00, type: 'expense' },
+      { id: 39, date: '2026-09-08', desc: 'مراكز تحفيظ القرآن *', amount: 1500.00, type: 'expense' },
+      { id: 40, date: '2026-04-08', desc: 'غنائم العشر من ذو الحجة *', amount: 3000.00, type: 'expense' },
+      { id: 41, date: '2022-05-30', desc: 'طباعة مصاحف *', amount: 1300.00, type: 'expense' },
+      { id: 42, date: '2023-02-11', desc: 'مشروع ورث مصحفاً *', amount: 400.00, type: 'expense' },
+      { id: 43, date: '2024-01-05', desc: 'إفطار صائم بالحرم المكي *', amount: 5600.00, type: 'expense' },
+      { id: 44, date: '2025-05-27', desc: 'مشروع مساجد وآبار التقوى *', amount: 900.00, type: 'expense' },
+      { id: 45, date: '2025-11-03', desc: 'كل يوم حسنة بمكة *', amount: 500.00, type: 'expense' },
+      { id: 46, date: '2019-09-24', desc: 'إفطار صائم ليوم عرفة بالحرم *', amount: 600.00, type: 'expense' },
+      { id: 47, date: '2019-06-24', desc: 'أضاحي *', amount: 350.00, type: 'expense' },
+      { id: 48, date: '2022-07-07', desc: 'حقائب مدرسية للأيتام والفقراء *', amount: 300.00, type: 'expense' },
+      { id: 49, date: '2024-07-13', desc: 'دعم الأيتام *', amount: 2400.00, type: 'expense' },
+      { id: 50, date: '2022-04-06', desc: 'توزيع تمور للمساجد *', amount: 540.00, type: 'expense' },
+      { id: 51, date: '2021-10-13', desc: 'إطعام المساكين *', amount: 500.00, type: 'expense' },
+      { id: 52, date: '2025-09-13', desc: 'وقف الأب *', amount: 500.00, type: 'expense' },
+      { id: 53, date: '2024-11-14', desc: 'وقف الأيتام *', amount: 500.00, type: 'expense' },
+      { id: 54, date: '2026-09-07', desc: 'الحج والعمرة *', amount: 400.00, type: 'expense' }
+    ];
+
+    const DEFAULT_STATE = {
+      iban: FIXED_IBAN,
+      transactions: [
+        { id: 1000, date: '2027-01-01', desc: 'إجمالي المساهمات والرصيد الافتتاحي', amount: 483844.30, type: 'contribution', note: 'معتمد' },
+        ...HISTORICAL_EXPENSES
+      ],
+      categories: [
+        'الصدقة الجارية', 'الصدقة العامة', 'بر الوالدين', 'كفالة يتيم', 'بناء مسجد', 'حفر بئر',
+        'كفارة يمين', 'زكاة المال', 'دعم الأسر', 'تفريج كربة', 'سقيا الماء', 'إفطار صائم',
+        'سلة رمضان', 'كسوة العيد', 'زكاة الفطر', 'الحج والعمرة'
+      ],
+      members: [
+        { id: 1, name: 'أحمد', phone: '0529997700', role: 'مدير الجمعية', status: 'نشط' },
+        { id: 2, name: 'فاطمه', phone: '0529994040', role: 'أمين صندوق / مراجع', status: 'نشط' },
+        { id: 3, name: 'حمدان', phone: '+971502255554', role: 'عضو مساهم', status: 'نشط' }
+      ],
+      charities: [
+        'هيئة الهلال الأحمر الإماراتي', 'مؤسسة محمد بن راشد آل مكتوم للأعمال الخيرية والإنسانية',
+        'جمعية دار البر', 'مؤسسة زايد بن سلطان آل نهيان للأعمال الخيرية والإنسانية',
+        'مؤسسة خليفة بن زايد آل نهيان للأعمال الإنسانية', 'جمعية الشارقة الخيرية',
+        'مؤسسة دبي العطاء', 'هيئة الأعمال الخيرية العالمية (عجمان)',
+        'جمعية بيت الخير', 'جمعية الفجيرة الخيرية'
+      ],
+      messages: [
+        { id: 1, title: 'مشروع سقيا الماء لشهر رمضان', body: 'نقترح تخصيص دفعة من الرصيد لبناء براد ماء عام أو سقيا مساجد.', votes: 3 }
+      ],
+      gdriveLink: '',
+      dropboxLink: '',
+      lastBackup: new Date().toLocaleString('ar-AE')
+    };
+
+    let state = loadState();
+    let pieChart = null, barChart = null;
+    let txFilter = 'all';
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved) {
+          saved.iban = FIXED_IBAN;
+          return saved;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      state.iban = FIXED_IBAN;
+      state.lastBackup = new Date().toLocaleString('ar-AE');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY + '_daily_backup', JSON.stringify(state));
+      const el = document.getElementById('lastBackupInfo');
+      if (el) el.textContent = 'آخر نسخة احتياطية تلقائية: ' + state.lastBackup;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openMoreSheet() {
+      // highlight none? keep current nav state
+      openModal('moreSheet');
+    }
+
+    function showTab(tabId, el) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+
+      // update bottom nav active state
+      document.querySelectorAll('.bn-item').forEach(n => n.classList.remove('active'));
+      if (el && el.classList.contains('bn-item')) {
+        el.classList.add('active');
+      } else {
+        const nav = document.querySelector(`.bn-item[data-tab="${tabId}"]`);
+        if (nav) nav.classList.add('active');
+      }
+
+      // scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabId === 'dashboard') updateCharts();
+    }
+
+    function setTxFilter(filter, el) {
+      txFilter = filter;
+      document.querySelectorAll('.chip[data-filter]').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderTransactions();
+    }
+
+    function openTxModal(type) {
+      document.getElementById('txType').value = type;
+      document.getElementById('txModalTitle').textContent = type === 'contribution' ? 'تسجيل مساهمة جديدة' : 'تسجيل صرف / صدقة';
+      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      const sel = document.getElementById('txCat');
+      sel.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (type === 'contribution') sel.innerHTML = `<option value="مساهمة في الجمعية">مساهمة في الجمعية</option>` + sel.innerHTML;
+      openModal('txModal');
+    }
+
+    function saveTransaction() {
+      const type = document.getElementById('txType').value;
+      const cat = document.getElementById('txCat').value;
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const date = document.getElementById('txDate').value;
+      const note = document.getElementById('txNote').value.trim();
+      if (!amount || amount <= 0) return alert('يرجى إدخال مبلغ صحيح');
+      state.transactions.unshift({ id: Date.now(), date, desc: cat + (note ? ' - ' + note : ''), amount, type });
+      saveState();
+      closeModal('txModal');
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      renderAll();
+    }
+
+    function deleteTx(id) {
+      if (!confirm('هل أنت متأكد من حذف هذه العملية؟')) return;
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function addCategory() {
+      const val = document.getElementById('newCatInput').value.trim();
+      if (!val) return;
+      state.categories.push(val);
+      document.getElementById('newCatInput').value = '';
+      saveState();
+      renderCategories();
+    }
+
+    function deleteCategory(idx) {
+      if (!confirm('حذف وجه الخير؟')) return;
+      state.categories.splice(idx, 1);
+      saveState();
+      renderCategories();
+    }
+
+    function addMember() {
+      const name = document.getElementById('memName').value.trim();
+      const phone = document.getElementById('memPhone').value.trim();
+      const role = document.getElementById('memRole').value;
+      if (!name || !phone) return alert('يرجى إدخال الاسم ورقم الهاتف');
+      state.members.push({ id: Date.now(), name, phone, role, status: 'نشط' });
+      saveState();
+      closeModal('memberModal');
+      document.getElementById('memName').value = '';
+      document.getElementById('memPhone').value = '';
+      renderMembers();
+    }
+
+    function withdrawMember(id) {
+      const m = state.members.find(x => x.id === id);
+      if (m) { m.status = 'منسحب'; saveState(); renderMembers(); }
+    }
+
+    function removeMember(id) {
+      if (!confirm('هل تريد استبعاد هذا العضو من الجمعية نهائياً؟')) return;
+      state.members = state.members.filter(x => x.id !== id);
+      saveState();
+      renderMembers();
+    }
+
+    function addCharity() {
+      const val = document.getElementById('newCharityInput').value.trim();
+      if (!val) return;
+      state.charities.push(val);
+      document.getElementById('newCharityInput').value = '';
+      saveState();
+      renderCharities();
+    }
+
+    function addMessage() {
+      const title = document.getElementById('msgTitle').value.trim();
+      const body = document.getElementById('msgBody').value.trim();
+      if (!title || !body) return;
+      state.messages.unshift({ id: Date.now(), title, body, votes: 1 });
+      document.getElementById('msgTitle').value = '';
+      document.getElementById('msgBody').value = '';
+      saveState();
+      renderMessages();
+    }
+
+    function voteMessage(id) {
+      const m = state.messages.find(x => x.id === id);
+      if (m) { m.votes++; saveState(); renderMessages(); }
+    }
+
+    function copyIban() {
+      navigator.clipboard.writeText(FIXED_IBAN);
+      alert('تم نسخ رقم الآيبان: ' + FIXED_IBAN);
+    }
+
+    function sendReminder(kind) {
+      const txt = kind === 'monthly'
+        ? 'تذكير نهاية الشهر: نسأل الله أن يتقبل مساهماتكم في جمعية الأثر الطيب. رقم الآيبان: ' + FIXED_IBAN
+        : 'تذكير نهاية السنة: شاركونا الأثر الطيب مع ختام العام. رقم الآيبان: ' + FIXED_IBAN;
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    }
+
+    function getTotals() {
+      const contrib = state.transactions.filter(t => t.type === 'contribution').reduce((s, t) => s + t.amount, 0);
+      const expense = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      return { contrib, expense, balance: contrib - expense };
+    }
+
+    function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function renderKPIs() {
+      const { contrib, expense, balance } = getTotals();
+      document.getElementById('kpiContrib').innerHTML = `${fmt(contrib)} <span class="text-[10px] font-normal">د.إ</span>`;
+      document.getElementById('kpiExpense').innerHTML = `${fmt(expense)} <span class="text-[10px] font-normal">د.إ</span>`;
+      document.getElementById('kpiBalance').innerHTML = `${fmt(balance)} <span class="text-[10px] font-normal">د.إ</span>`;
+      document.getElementById('kpiCount').textContent = state.transactions.length;
+    }
+
+    function renderTransactions() {
+      const q = document.getElementById('txSearch').value.trim().toLowerCase();
+      const list = state.transactions.filter(t => {
+        if (txFilter !== 'all' && t.type !== txFilter) return false;
+        if (q && !t.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const container = document.getElementById('txList');
+      if (!list.length) {
+        container.innerHTML = `<div class="p-8 text-center text-gray-400 text-sm">لا توجد عمليات مطابقة</div>`;
+        return;
+      }
+      container.innerHTML = list.map((t, i) => `
+        <div class="tx-row flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ${t.type === 'contribution' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+            ${t.type === 'contribution' ? '↓' : '↑'}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-[13px] truncate">${t.desc}</div>
+            <div class="text-[11px] text-gray-500 flex items-center gap-2 mt-0.5">
+              <span>${t.date}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${t.type === 'contribution' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${t.type === 'contribution' ? 'مساهمة' : 'صرف'}</span>
+            </div>
+          </div>
+          <div class="text-left shrink-0">
+            <div class="font-extrabold text-sm ${t.type === 'contribution' ? 'text-emerald-700' : 'text-amber-700'}">${fmt(t.amount)}</div>
+            <button onclick="deleteTx(${t.id})" class="text-red-500 text-[10px] font-bold mt-0.5">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCategories() {
+      document.getElementById('catGrid').innerHTML = state.categories.map((c, i) => `
+        <div class="card p-3 flex items-center justify-between text-[13px] font-bold text-[#0f4c3a]">
+          <span class="truncate">🌿 ${c}</span>
+          <button onclick="deleteCategory(${i})" class="text-red-500 text-sm w-6 h-6 flex items-center justify-center shrink-0">×</button>
+        </div>
+      `).join('');
+    }
+
+    function renderMembers() {
+      document.getElementById('membersList').innerHTML = state.members.map(m => `
+        <div class="card p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#0f4c3a]/10 text-[#0f4c3a] flex items-center justify-center font-extrabold text-sm shrink-0">
+            ${m.name.charAt(0)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold text-sm">${m.name}</div>
+            <div class="text-[11px] text-gray-500 font-mono">${m.phone}</div>
+            <div class="mt-1 flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">${m.role}</span>
+              <span class="text-[10px] font-bold ${m.status === 'نشط' ? 'text-emerald-700' : 'text-gray-400'}">${m.status}</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            ${m.status === 'نشط' ? `<button onclick="withdrawMember(${m.id})" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[10px] font-bold">انسحاب</button>` : ''}
+            <button onclick="removeMember(${m.id})" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-[10px] font-bold">استبعاد</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCharities() {
+      document.getElementById('charitiesGrid').innerHTML = state.charities.map(c => `
+        <div class="card p-3.5 text-[13px] font-bold text-[#0f4c3a] flex items-center gap-2">🏛️ <span>${c}</span></div>
+      `).join('');
+    }
+
+    function renderMessages() {
+      document.getElementById('messagesList').innerHTML = state.messages.map(m => `
+        <div class="card p-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <h4 class="font-bold text-[#0f4c3a] text-sm">${m.title}</h4>
+              <p class="text-[13px] text-gray-600 mt-1">${m.body}</p>
+            </div>
+            <button onclick="voteMessage(${m.id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold whitespace-nowrap shrink-0 active:scale-95 transition">👍 (${m.votes})</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateCharts() {
+      const { contrib, expense } = getTotals();
+      const map = {};
+      state.transactions.filter(t => t.type === 'expense').forEach(t => {
+        const k = t.desc.replace(' *', '');
+        map[k] = (map[k] || 0) + t.amount;
+      });
+      const top = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(document.getElementById('catPieChart'), {
+        type: 'doughnut',
+        data: {
+          labels: top.map(x => x[0]),
+          datasets: [{ data: top.map(x => x[1]), backgroundColor: ['#0f4c3a','#1e7a5d','#c59b27','#d9b650','#3b82f6','#6366f1','#ec4899','#94a3b8'], borderWidth: 2, borderColor: '#fff' }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, padding: 8, font: { size: 10, family: 'Tajawal' } } }
+          }
+        }
+      });
+
+      if (barChart) barChart.destroy();
+      barChart = new Chart(document.getElementById('summaryBarChart'), {
+        type: 'bar',
+        data: {
+          labels: ['المساهمات', 'المصروفات'],
+          datasets: [{ label: 'د.إ', data: [contrib, expense], backgroundColor: ['#0f4c3a', '#c59b27'], borderRadius: 10 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { font: { size: 10, family: 'Tajawal' } } },
+            x: { ticks: { font: { size: 11, family: 'Tajawal', weight: 'bold' } } }
+          }
+        }
+      });
+    }
+
+    function buildReportHTML() {
+      const from = document.getElementById('repFrom').value;
+      const to = document.getElementById('repTo').value;
+      const rows = state.transactions.filter(t => t.date >= from && t.date <= to);
+      const { contrib, expense, balance } = getTotals();
+      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير الأثر الطيب</title>
+      <style>body{font-family:Tajawal,Arial,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ddd;padding:8px;text-align:right;font-size:13px}th{background:#0f4c3a;color:#fff}.kpi{display:flex;gap:12px;margin:16px 0}.box{flex:1;border:1px solid #ccc;padding:10px;border-radius:8px;text-align:center}</style></head>
+      <body><h2>تقرير جمعية الأثر الطيب</h2><p>الفترة من ${from} إلى ${to} | الآيبان: ${FIXED_IBAN}</p>
+      <div class="kpi"><div class="box"><strong>المساهمات</strong><div>${fmt(contrib)} د.إ</div></div><div class="box"><strong>المصروفات</strong><div>${fmt(expense)} د.إ</div></div><div class="box"><strong>الرصيد</strong><div>${fmt(balance)} د.إ</div></div></div>
+      <table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المبلغ (د.إ)</th></tr></thead>
+      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.date}</td><td>${r.desc}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table></body></html>`;
+    }
+
+    function printReport() {
+      const w = window.open('', '_blank');
+      if (!w) return downloadReportHTML();
+      w.document.write(buildReportHTML());
+      w.document.close();
+      setTimeout(() => { w.print(); }, 400);
+    }
+
+    function downloadReportHTML() {
+      const blob = new Blob([buildReportHTML()], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'تقرير_الأثر_الطيب.html';
+      a.click();
+    }
+
+    function shareReportWhatsApp() {
+      const { contrib, expense, balance } = getTotals();
+      const txt = `تقرير جمعية الأثر الطيب\nالمساهمات: ${fmt(contrib)} د.إ\nالمصروفات: ${fmt(expense)} د.إ\nالرصيد: ${fmt(balance)} د.إ\nالآيبان: ${FIXED_IBAN}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'al_athar_al_tayyib_backup.json';
+      a.click();
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          state = data;
+          state.iban = FIXED_IBAN;
+          saveState();
+          renderAll();
+          alert('تم استيراد النسخة الاحتياطية بنجاح ✓');
+        } catch (err) { alert('ملف النسخة الاحتياطية غير صالح'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function saveCloudLinks() {
+      state.gdriveLink = document.getElementById('gdriveLink').value.trim();
+      state.dropboxLink = document.getElementById('dropboxLink').value.trim();
+      saveState();
+      alert('تم حفظ روابط المزامنة السحابية ✓');
+    }
+
+    function downloadStandaloneApp() {
+      const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'al_athar_al_tayyib_app.html';
+      a.click();
+    }
+
+    function renderAll() {
+      document.getElementById('gdriveLink').value = state.gdriveLink || '';
+      document.getElementById('dropboxLink').value = state.dropboxLink || '';
+      document.getElementById('lastBackupInfo').textContent = 'آخر نسخة احتياطية: ' + (state.lastBackup || 'الآن');
+      renderKPIs();
+      renderTransactions();
+      renderCategories();
+      renderMembers();
+      renderCharities();
+      renderMessages();
+      updateCharts();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
