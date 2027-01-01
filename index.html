@@ -12,7 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="cloud-config.js"></script>
+  <script>if (window.ATHAR_CLOUD?.url) document.documentElement.classList.add("sync-enabled");</script>
   <style>
+    .sync-enabled:not(.sync-authorized) main, .sync-enabled:not(.sync-authorized) .bottom-nav { display: none; }
     * { font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; overscroll-behavior: none; }
     body { background-color: #f8f6f1; color: #1f2937; padding-bottom: env(safe-area-inset-bottom); }
@@ -264,8 +267,8 @@
     <!-- BACKUP -->
     <section id="tab-backup" class="tab-section space-y-3">
       <div class="card p-4 space-y-3">
-        <h3 class="font-bold text-[#0f4c3a] text-sm">النسخ الاحتياطي والمزامنة السحابية</h3>
-        <p class="text-[13px] text-gray-600">يتم حفظ نسخة احتياطية تلقائية في ذاكرة الجهاز بعد كل عملية. يمكنك أيضاً تصدير أو استيراد ملف JSON.</p>
+        <h3 class="font-bold text-[#0f4c3a] text-sm">النسخ الاحتياطي وحفظ الروابط</h3>
+        <p class="text-[13px] text-gray-600">في الوضع المحلي تُحفظ البيانات على الجهاز. عند تفعيل المزامنة تُحفظ في قاعدة البيانات المشتركة مع سجل للإصدارات. يمكنك تصدير ملف JSON للاحتفاظ بنسخة إضافية.</p>
         <div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold" id="lastBackupInfo">آخر نسخة احتياطية: اليوم</div>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="exportBackupJSON()" class="py-2.5 rounded-xl bg-[#0f4c3a] text-white text-xs font-bold active:scale-95 transition">⬇️ تصدير JSON</button>
@@ -567,7 +570,7 @@
       document.getElementById('txModalTitle').textContent = type === 'contribution' ? 'تسجيل مساهمة جديدة' : 'تسجيل صرف / صدقة';
       document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
       const sel = document.getElementById('txCat');
-      sel.innerHTML = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.innerHTML = state.categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
       if (type === 'contribution') sel.innerHTML = `<option value="مساهمة في الجمعية">مساهمة في الجمعية</option>` + sel.innerHTML;
       openModal('txModal');
     }
@@ -678,6 +681,10 @@
       return { contrib, expense, balance: contrib - expense };
     }
 
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
     function fmt(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
     function renderKPIs() {
@@ -706,15 +713,15 @@
             ${t.type === 'contribution' ? '↓' : '↑'}
           </div>
           <div class="flex-1 min-w-0">
-            <div class="font-bold text-[13px] truncate">${t.desc}</div>
+            <div class="font-bold text-[13px] truncate">${escapeHTML(t.desc)}</div>
             <div class="text-[11px] text-gray-500 flex items-center gap-2 mt-0.5">
-              <span>${t.date}</span>
+              <span>${escapeHTML(t.date)}</span>
               <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${t.type === 'contribution' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${t.type === 'contribution' ? 'مساهمة' : 'صرف'}</span>
             </div>
           </div>
           <div class="text-left shrink-0">
             <div class="font-extrabold text-sm ${t.type === 'contribution' ? 'text-emerald-700' : 'text-amber-700'}">${fmt(t.amount)}</div>
-            <button onclick="deleteTx(${t.id})" class="text-red-500 text-[10px] font-bold mt-0.5">حذف</button>
+            <button onclick="deleteTx(${Number(t.id)})" class="text-red-500 text-[10px] font-bold mt-0.5">حذف</button>
           </div>
         </div>
       `).join('');
@@ -723,7 +730,7 @@
     function renderCategories() {
       document.getElementById('catGrid').innerHTML = state.categories.map((c, i) => `
         <div class="card p-3 flex items-center justify-between text-[13px] font-bold text-[#0f4c3a]">
-          <span class="truncate">🌿 ${c}</span>
+          <span class="truncate">🌿 ${escapeHTML(c)}</span>
           <button onclick="deleteCategory(${i})" class="text-red-500 text-sm w-6 h-6 flex items-center justify-center shrink-0">×</button>
         </div>
       `).join('');
@@ -733,19 +740,19 @@
       document.getElementById('membersList').innerHTML = state.members.map(m => `
         <div class="card p-3.5 flex items-center gap-3">
           <div class="w-10 h-10 rounded-2xl bg-[#0f4c3a]/10 text-[#0f4c3a] flex items-center justify-center font-extrabold text-sm shrink-0">
-            ${m.name.charAt(0)}
+            ${escapeHTML(m.name.charAt(0))}
           </div>
           <div class="flex-1 min-w-0">
-            <div class="font-bold text-sm">${m.name}</div>
-            <div class="text-[11px] text-gray-500 font-mono">${m.phone}</div>
+            <div class="font-bold text-sm">${escapeHTML(m.name)}</div>
+            <div class="text-[11px] text-gray-500 font-mono">${escapeHTML(m.phone)}</div>
             <div class="mt-1 flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">${m.role}</span>
-              <span class="text-[10px] font-bold ${m.status === 'نشط' ? 'text-emerald-700' : 'text-gray-400'}">${m.status}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">${escapeHTML(m.role)}</span>
+              <span class="text-[10px] font-bold ${m.status === 'نشط' ? 'text-emerald-700' : 'text-gray-400'}">${escapeHTML(m.status)}</span>
             </div>
           </div>
           <div class="flex flex-col gap-1 shrink-0">
-            ${m.status === 'نشط' ? `<button onclick="withdrawMember(${m.id})" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[10px] font-bold">انسحاب</button>` : ''}
-            <button onclick="removeMember(${m.id})" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-[10px] font-bold">استبعاد</button>
+            ${m.status === 'نشط' ? `<button onclick="withdrawMember(${Number(m.id)})" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[10px] font-bold">انسحاب</button>` : ''}
+            <button onclick="removeMember(${Number(m.id)})" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-[10px] font-bold">استبعاد</button>
           </div>
         </div>
       `).join('');
@@ -753,7 +760,7 @@
 
     function renderCharities() {
       document.getElementById('charitiesGrid').innerHTML = state.charities.map(c => `
-        <div class="card p-3.5 text-[13px] font-bold text-[#0f4c3a] flex items-center gap-2">🏛️ <span>${c}</span></div>
+        <div class="card p-3.5 text-[13px] font-bold text-[#0f4c3a] flex items-center gap-2">🏛️ <span>${escapeHTML(c)}</span></div>
       `).join('');
     }
 
@@ -762,10 +769,10 @@
         <div class="card p-3.5">
           <div class="flex items-start justify-between gap-3">
             <div class="flex-1 min-w-0">
-              <h4 class="font-bold text-[#0f4c3a] text-sm">${m.title}</h4>
-              <p class="text-[13px] text-gray-600 mt-1">${m.body}</p>
+              <h4 class="font-bold text-[#0f4c3a] text-sm">${escapeHTML(m.title)}</h4>
+              <p class="text-[13px] text-gray-600 mt-1">${escapeHTML(m.body)}</p>
             </div>
-            <button onclick="voteMessage(${m.id})" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold whitespace-nowrap shrink-0 active:scale-95 transition">👍 (${m.votes})</button>
+            <button onclick="voteMessage(${Number(m.id)})" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold whitespace-nowrap shrink-0 active:scale-95 transition">👍 (${Number(m.votes)})</button>
           </div>
         </div>
       `).join('');
@@ -823,7 +830,7 @@
       <body><h2>تقرير جمعية الأثر الطيب</h2><p>الفترة من ${from} إلى ${to} | الآيبان: ${FIXED_IBAN}</p>
       <div class="kpi"><div class="box"><strong>المساهمات</strong><div>${fmt(contrib)} د.إ</div></div><div class="box"><strong>المصروفات</strong><div>${fmt(expense)} د.إ</div></div><div class="box"><strong>الرصيد</strong><div>${fmt(balance)} د.إ</div></div></div>
       <table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المبلغ (د.إ)</th></tr></thead>
-      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.date}</td><td>${r.desc}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table></body></html>`;
+      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.desc)}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table></body></html>`;
     }
 
     function printReport() {
@@ -877,7 +884,7 @@
       state.gdriveLink = document.getElementById('gdriveLink').value.trim();
       state.dropboxLink = document.getElementById('dropboxLink').value.trim();
       saveState();
-      alert('تم حفظ روابط المزامنة السحابية ✓');
+      alert('تم حفظ الروابط ✓ — حفظ الرابط لا ينشئ نسخة احتياطية في Drive أو Dropbox');
     }
 
     function downloadStandaloneApp() {
@@ -901,7 +908,8 @@
       updateCharts();
     }
 
-    renderAll();
+    if (!window.ATHAR_CLOUD?.url) renderAll();
   </script>
+  <script src="cloud-sync.js"></script>
 </body>
 </html>
