@@ -8,7 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="الأثر الطيب" />
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%20%D8%A7%D9%84%D8%B7%D9%8A%D8%A8%22%2C%22short_name%22%3A%22%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%20%D8%A7%D9%84%D8%B7%D9%8A%D8%A8%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8f6f1%22%2C%22theme_color%22%3A%22%230f4c3a%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%7D" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -830,7 +833,8 @@
       <body><h2>تقرير جمعية الأثر الطيب</h2><p>الفترة من ${from} إلى ${to} | الآيبان: ${FIXED_IBAN}</p>
       <div class="kpi"><div class="box"><strong>المساهمات</strong><div>${fmt(contrib)} د.إ</div></div><div class="box"><strong>المصروفات</strong><div>${fmt(expense)} د.إ</div></div><div class="box"><strong>الرصيد</strong><div>${fmt(balance)} د.إ</div></div></div>
       <table><thead><tr><th>م</th><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المبلغ (د.إ)</th></tr></thead>
-      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.desc)}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table></body></html>`;
+      <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHTML(r.date)}</td><td>${escapeHTML(r.desc)}</td><td>${r.type==='contribution'?'مساهمة':'صرف'}</td><td>${fmt(r.amount)}</td></tr>`).join('')}</tbody></table><script src="./install.js"></script>
+</body></html>`;
     }
 
     function printReport() {
