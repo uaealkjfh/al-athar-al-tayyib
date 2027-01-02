@@ -325,8 +325,13 @@
         document.getElementById('dropboxAuthCode').value='';
         if(!body.code)throw Error('missing_code');
       }
-      const {data,error}=await client.functions.invoke('athar-dropbox-backup',{body});
-      if(error||data?.error)throw Error('request_failed');
+      const {data:sessionData,error:sessionError}=await client.auth.getSession();
+      if(sessionError||!sessionData.session?.access_token)throw Error('session_required');
+      const request=await fetch(config.url.replace(/\/$/,'')+'/functions/v1/athar-dropbox-backup',{
+        method:'POST',headers:{Authorization:'Bearer '+sessionData.session.access_token,apikey:config.publicKey,'Content-Type':'application/json'},body:JSON.stringify(body)
+      });
+      const data=await request.json();
+      if(!request.ok||data?.error)throw Error(data?.error==='owner_required'?'owner_required':'request_failed');
       if(action==='start'){
         if(!data.url?.startsWith('https://www.dropbox.com/oauth2/authorize?'))throw Error('invalid_url');
         const link=document.createElement('a');link.href=data.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='اضغط هنا للموافقة على ربط Dropbox';
