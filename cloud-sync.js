@@ -95,6 +95,7 @@
         report(role === 'owner' ? 'اتصال ناجح. انقل بيانات البداية مرة واحدة.' : 'بانتظار نقل بيانات الجمعية بواسطة المدير.');
       }
       document.getElementById('syncManageAccess').hidden = role !== 'owner' || !initialized;
+      backupPanel.hidden=role!=='owner'||!initialized;
       if (role === 'owner' && initialized) await renderAccessList();
     } catch (error) {
       report('تعذر تحديث البيانات. تحقق من الاتصال وإعداد قاعدة البيانات ثم أعد الاتصال.');
@@ -285,7 +286,7 @@
     if (channel) { await client.removeChannel(channel); channel = null; }
     user = session?.user || null;
     role = null; version = null; initialized = false;
-    unlock(false); setup.hidden = true; management.hidden = true;
+    unlock(false); setup.hidden = true; management.hidden = true; backupPanel.hidden=true;
     login.hidden = !!user; logout.hidden = !user;
     if (!user) {
       state = clone(DEFAULT_STATE);
@@ -305,6 +306,42 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   // Poll as a fallback if a websocket disconnects, and to enforce access revocation.
   setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+
+  const backupPanel=document.createElement('div');
+  backupPanel.id='dropboxBackupPanel'; backupPanel.hidden=true;
+  backupPanel.className='card p-4 space-y-3';
+  backupPanel.innerHTML='<h3 class="font-bold">نسخ Dropbox اليومي</h3><p>متاح لمدير الجمعية فقط. الجدولة تُفعّل بعد نجاح أول نسخة.</p><button id="dropboxLinkStart" class="border rounded-xl p-2">ربط Dropbox</button><p>بعد الموافقة في Dropbox، انسخ رمز التفويض إلى الخانة التالية. لا ترسله في المحادثة.</p><input id="dropboxAuthCode" type="password" autocomplete="off" placeholder="رمز التفويض المؤقت" class="border rounded-xl p-2 w-full"><button id="dropboxLinkFinish" class="border rounded-xl p-2">إكمال الربط</button><button id="dropboxRun" class="border rounded-xl p-2">نسخ الآن واختبار الاتصال</button><button id="dropboxStatus" class="border rounded-xl p-2">عرض حالة آخر نسخة</button><p id="dropboxResult" role="status"></p>';
+  document.getElementById('tab-backup').prepend(backupPanel);
+  let backupActionBusy=false;
+  async function backupAction(action){
+    if(role!=='owner'||backupActionBusy)return;
+    backupActionBusy=true;
+    const output=document.getElementById('dropboxResult');
+    output.textContent='جاري التنفيذ…';
+    try{
+      const body={action};
+      if(action==='finish'){
+        body.code=document.getElementById('dropboxAuthCode').value.trim();
+        document.getElementById('dropboxAuthCode').value='';
+        if(!body.code)throw Error('missing_code');
+      }
+      const {data,error}=await client.functions.invoke('athar-dropbox-backup',{body});
+      if(error||data?.error)throw Error('request_failed');
+      if(action==='start'){
+        if(!data.url?.startsWith('https://www.dropbox.com/oauth2/authorize?'))throw Error('invalid_url');
+        const link=document.createElement('a');link.href=data.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='اضغط هنا للموافقة على ربط Dropbox';
+        output.textContent='';output.appendChild(link);
+      }else if(action==='finish')output.textContent='تم ربط Dropbox. اضغط نسخ الآن لاختبار أول نسخة.';
+      else if(action==='run')output.textContent=data.retentionWarning?'نجح حفظ النسخة والتحقق منها، وتعذر تنظيف بعض النسخ القديمة.':'نجح حفظ النسخة في Dropbox والتحقق من محتواها: '+data.file;
+      else output.textContent=(data.connected?'Dropbox مرتبط. ':'Dropbox غير مرتبط. ')+(data.lastRun?'آخر محاولة: '+data.lastRun.status+' — '+new Date(data.lastRun.started_at).toLocaleString('ar-AE',{timeZone:'Asia/Dubai'}):'لا توجد محاولة نسخ مسجلة.');
+    }catch{output.textContent='تعذر إكمال العملية. تحقق من نشر وظيفة النسخ وإعداد Dropbox ثم حاول مجددًا.';}
+    finally{backupActionBusy=false;}
+  }
+  document.getElementById('dropboxLinkStart').onclick=()=>backupAction('start');
+  document.getElementById('dropboxLinkFinish').onclick=()=>backupAction('finish');
+  document.getElementById('dropboxRun').onclick=()=>backupAction('run');
+  document.getElementById('dropboxStatus').onclick=()=>backupAction('status');
+
   const sdk = document.createElement('script');
   sdk.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
   sdk.onerror = () => report('تعذر تحميل خدمة المزامنة. تحقق من الإنترنت ثم أعد تحميل الصفحة.');
